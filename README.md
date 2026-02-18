@@ -6,6 +6,7 @@ React frontend template for SkillSync – Coding Mate & Skill Exchange Platform.
 
 - Node.js 18+ (LTS recommended)
 - Backend API running (see `skillsync-backend`)
+- Tailwind CSS is preconfigured in this project
 
 ## Installation
 

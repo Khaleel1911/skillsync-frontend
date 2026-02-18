@@ -6,7 +6,11 @@ const ProtectedRoute = ({ children }) => {
   const location = useLocation();
 
   if (loading) {
-    return <div className="page">Loading...</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[var(--color-bg)]">
+        <div className="text-sm text-[var(--color-muted)]">Loading...</div>
+      </div>
+    );
   }
 
   if (!user) {

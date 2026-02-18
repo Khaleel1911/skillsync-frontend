@@ -8,21 +8,19 @@ const CreateProject = () => {
   const navigate = useNavigate();
   const [form, setForm] = useState({
     title: "",
-    tagline: "",
-    shortDescription: "",
-    fullDescription: "",
-    domain: "",
-    difficultyLevel: "",
-    currentTechStack: "",
-    commitmentType: "",
-    expectedDuration: "",
+    description: "",
+    projectStatus: "Open",
+    isVisible: true,
   });
   const [roles, setRoles] = useState([{ ...emptyRole }]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const handleChange = (event) => {
-    setForm((prev) => ({ ...prev, [event.target.name]: event.target.value }));
+    const { name, value } = event.target;
+    const normalizedValue =
+      name === "isVisible" ? value === "true" || value === true : value;
+    setForm((prev) => ({ ...prev, [name]: normalizedValue }));
   };
 
   const handleRoleChange = (index, field, value) => {
@@ -35,20 +33,6 @@ const CreateProject = () => {
   const removeRole = (index) =>
     setRoles((prev) => prev.filter((_, idx) => idx !== index));
 
-  const buildDescription = () => {
-    const pieces = [
-      form.tagline && `Tagline: ${form.tagline}`,
-      form.shortDescription && `Summary: ${form.shortDescription}`,
-      form.fullDescription && `Details: ${form.fullDescription}`,
-      form.domain && `Domain: ${form.domain}`,
-      form.difficultyLevel && `Difficulty: ${form.difficultyLevel}`,
-      form.currentTechStack && `Tech Stack: ${form.currentTechStack}`,
-      form.commitmentType && `Commitment: ${form.commitmentType}`,
-      form.expectedDuration && `Duration: ${form.expectedDuration}`,
-    ].filter(Boolean);
-    return pieces.length ? pieces.join("\n") : "No description provided.";
-  };
-
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
@@ -56,7 +40,9 @@ const CreateProject = () => {
     try {
       const payload = {
         title: form.title,
-        description: buildDescription(),
+        description: form.description,
+        projectStatus: form.projectStatus,
+        isVisible: form.isVisible,
         requiredRoles: roles.map((role) => ({
           roleName: role.roleName,
           requiredSkills: role.requiredSkills
@@ -83,61 +69,34 @@ const CreateProject = () => {
         <label htmlFor="title">Title</label>
         <input id="title" name="title" value={form.title} onChange={handleChange} required />
 
-        <label htmlFor="tagline">Tagline</label>
-        <input id="tagline" name="tagline" value={form.tagline} onChange={handleChange} />
-
-        <label htmlFor="shortDescription">Short Description</label>
+        <label htmlFor="description">Description</label>
         <textarea
-          id="shortDescription"
-          name="shortDescription"
-          rows="2"
-          value={form.shortDescription}
+          id="description"
+          name="description"
+          rows="5"
+          value={form.description}
           onChange={handleChange}
+          required
         />
 
-        <label htmlFor="fullDescription">Full Description</label>
-        <textarea
-          id="fullDescription"
-          name="fullDescription"
-          rows="4"
-          value={form.fullDescription}
+        <label htmlFor="projectStatus">Project Status</label>
+        <select
+          id="projectStatus"
+          name="projectStatus"
+          value={form.projectStatus}
           onChange={handleChange}
-        />
+        >
+          <option value="Open">Open</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Completed">Completed</option>
+          <option value="Archived">Archived</option>
+        </select>
 
-        <label htmlFor="domain">Domain</label>
-        <input id="domain" name="domain" value={form.domain} onChange={handleChange} />
-
-        <label htmlFor="difficultyLevel">Difficulty Level</label>
-        <input
-          id="difficultyLevel"
-          name="difficultyLevel"
-          value={form.difficultyLevel}
-          onChange={handleChange}
-        />
-
-        <label htmlFor="currentTechStack">Current Tech Stack (comma separated)</label>
-        <input
-          id="currentTechStack"
-          name="currentTechStack"
-          value={form.currentTechStack}
-          onChange={handleChange}
-        />
-
-        <label htmlFor="commitmentType">Commitment Type</label>
-        <input
-          id="commitmentType"
-          name="commitmentType"
-          value={form.commitmentType}
-          onChange={handleChange}
-        />
-
-        <label htmlFor="expectedDuration">Expected Duration</label>
-        <input
-          id="expectedDuration"
-          name="expectedDuration"
-          value={form.expectedDuration}
-          onChange={handleChange}
-        />
+        <label htmlFor="isVisible">Visibility</label>
+        <select id="isVisible" name="isVisible" value={form.isVisible} onChange={handleChange}>
+          <option value={true}>Visible</option>
+          <option value={false}>Hidden</option>
+        </select>
 
         <div className="section-header">
           <h3>Required Roles</h3>

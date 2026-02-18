@@ -6,7 +6,10 @@ const AuthContext = createContext(null);
 const getUserId = (user) => user?.id || user?._id || null;
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    const storedUser = localStorage.getItem("skillsync_user");
+    return storedUser ? JSON.parse(storedUser) : null;
+  });
   const [token, setToken] = useState(localStorage.getItem("skillsync_token"));
   const [loading, setLoading] = useState(true);
 
@@ -15,6 +18,11 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem("skillsync_token", newToken);
     } else {
       localStorage.removeItem("skillsync_token");
+    }
+    if (newUser) {
+      localStorage.setItem("skillsync_user", JSON.stringify(newUser));
+    } else {
+      localStorage.removeItem("skillsync_user");
     }
     setToken(newToken || null);
     setUser(newUser || null);
@@ -27,9 +35,16 @@ export const AuthProvider = ({ children }) => {
   const fetchMe = async () => {
     try {
       const response = await api.get("/api/auth/me");
-      setUser(response.data?.data?.user || null);
+      const fetchedUser = response.data?.data?.user || null;
+      if (fetchedUser) {
+        localStorage.setItem("skillsync_user", JSON.stringify(fetchedUser));
+      }
+      setUser(fetchedUser);
     } catch (error) {
-      setAuthState(null, null);
+      const status = error?.response?.status;
+      if (status === 401 || status === 403) {
+        setAuthState(null, null);
+      }
     } finally {
       setLoading(false);
     }

@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
@@ -13,15 +13,36 @@ import Projects from "./pages/Projects";
 import ProjectDetails from "./pages/ProjectDetails";
 import ExchangeBrowse from "./pages/ExchangeBrowse";
 import MyExchanges from "./pages/MyExchanges";
+import JoinedProjects from "./pages/JoinedProjects";
+import { useAuth } from "./context/AuthContext";
 
-const App = () => (
-  <div className="app">
-    <Navbar />
-    <main className="container">
-      <Routes>
+const App = () => {
+  const location = useLocation();
+  const isAuthPage = ["/login", "/register"].includes(location.pathname);
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[var(--color-bg)]">
+        <div className="text-sm text-[var(--color-muted)]">Loading...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="app">
+      <Navbar />
+      <main className={isAuthPage ? "w-full p-0" : "container"}>
+        <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/login" element={<Login />} />
+        <Route
+          path="/register"
+          element={user ? <Navigate to="/dashboard" replace /> : <Register />}
+        />
+        <Route
+          path="/login"
+          element={user ? <Navigate to="/dashboard" replace /> : <Login />}
+        />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password/:token" element={<ResetPassword />} />
         <Route
@@ -59,11 +80,20 @@ const App = () => (
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/joined-projects"
+          element={
+            <ProtectedRoute>
+              <JoinedProjects />
+            </ProtectedRoute>
+          }
+        />
         <Route path="*" element={<div className="page">Page not found.</div>} />
-      </Routes>
-    </main>
-  </div>
-);
+        </Routes>
+      </main>
+    </div>
+  );
+};
 
 export default App;
 
